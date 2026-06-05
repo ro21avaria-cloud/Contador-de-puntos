@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aether Score - Contador de Puntos Premium Real-Time</title>
+    <meta name="description" content="Contador de puntos web moderno, dinámico y responsivo con sincronización en tiempo real entre amigos.">
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=1.0.1">
+</head>
+<body>
+
+    <!-- Ambient Glow Lights -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon">🏆</span>
+                <h1>Aether<span>Score</span></h1>
+            </div>
+            <div class="api-status" id="api-status">
+                <span class="status-dot online"></span>
+                <span class="status-text">Conectando...</span>
+            </div>
+        </header>
+
+        <!-- Room Sharing Banner -->
+        <div class="room-banner glass-card" id="room-banner">
+            <div class="room-info">
+                <span class="room-status-indicator">● SALA ACTIVA</span>
+                <span class="room-code-wrapper">Código: <span id="room-code">Cargando...</span></span>
+            </div>
+            <button type="button" class="btn-share" id="btn-copy-link">
+                <span class="share-icon">🔗</span> Compartir Enlace
+            </button>
+        </div>
+
+        <!-- Main Content Grid -->
+        <main class="main-grid">
+            
+            <!-- Left Side: Leaderboard & Players -->
+            <section class="leaderboard-section">
+                <div class="section-header">
+                    <h2><span class="header-icon">📊</span> Tabla de Posiciones</h2>
+                    <span class="player-count" id="player-count">0 Jugadores</span>
+                </div>
+                
+                <!-- Players Container (ordered dynamically) -->
+                <div class="players-container" id="players-container">
+                    <!-- Dynamic player cards will go here -->
+                    <div class="empty-state" id="empty-state">
+                        <div class="empty-icon">🎮</div>
+                        <h3>Cargando sala...</h3>
+                        <p>Si la sala está vacía, añade jugadores a la derecha para iniciar la partida.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Side: Sidebar Controls & Logs -->
+            <aside class="sidebar-section">
+                
+                <!-- Add Player Panel -->
+                <section class="glass-card panel-add">
+                    <h3 class="panel-title">👤 Registrar Jugador</h3>
+                    <form id="add-player-form" class="panel-form">
+                        <div class="form-group">
+                            <label for="player-name">Nombre del Jugador</label>
+                            <input type="text" id="player-name" placeholder="Ej. Alex, Sofía, ProPlayer..." required maxlength="20">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Tono del Avatar (Color)</label>
+                            <div class="color-presets" id="color-presets">
+                                <button type="button" class="color-preset active" data-hue="210" style="background-color: hsl(210, 85%, 55%)"></button>
+                                <button type="button" class="color-preset" data-hue="145" style="background-color: hsl(145, 85%, 45%)"></button>
+                                <button type="button" class="color-preset" data-hue="330" style="background-color: hsl(330, 85%, 60%)"></button>
+                                <button type="button" class="color-preset" data-hue="45" style="background-color: hsl(45, 95%, 50%)"></button>
+                                <button type="button" class="color-preset" data-hue="280" style="background-color: hsl(280, 85%, 60%)"></button>
+                                <button type="button" class="color-preset" data-hue="15" style="background-color: hsl(15, 85%, 55%)"></button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="btn-add">
+                            Añadir Jugador
+                        </button>
+                    </form>
+                </section>
+
+                <!-- Actions / Management Panel -->
+                <section class="glass-card panel-actions">
+                    <h3 class="panel-title">⚙️ Controles Globales</h3>
+                    
+                    <!-- Tournament mode settings -->
+                    <div class="tournament-panel-controls">
+                        <label class="toggle-label">
+                            <span class="toggle-text">🏆 Modo Torneo</span>
+                            <input type="checkbox" id="tournament-toggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <div class="target-score-group" id="target-score-group" style="display: none;">
+                            <label for="target-score">Meta (Puntos):</label>
+                            <input type="number" id="target-score" min="1" max="999" value="21" class="target-score-input">
+                        </div>
+                    </div>
+                    
+                    <div class="actions-buttons" style="margin-top: 1rem; border-top: 1px solid var(--border-light); padding-top: 1rem;">
+                        <button type="button" class="btn btn-warning" id="btn-reset-scores">
+                            <span class="btn-icon">🔄</span> Reiniciar Puntajes
+                        </button>
+                        <button type="button" class="btn btn-danger" id="btn-clear-all">
+                            <span class="btn-icon">🗑️</span> Eliminar Todos
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Activity Log / Historial -->
+                <section class="glass-card panel-log">
+                    <h3 class="panel-title">🔔 Historial de Eventos</h3>
+                    <div class="log-container" id="log-container">
+                        <div class="log-placeholder">No hay actividad reciente. Los cambios aparecerán en tiempo real.</div>
+                    </div>
+                </section>
+
+            </aside>
+
+        </main>
+    </div>
+
+    <!-- Custom Modal Confirm Dialog for dangerous actions -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal-content glass-card">
+            <h3 id="modal-title">¿Estás seguro?</h3>
+            <p id="modal-message">Esta acción afectará a todos los conectados a la sala.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-cancel" id="btn-modal-cancel">Cancelar</button>
+                <button type="button" class="btn btn-confirm" id="btn-modal-confirm">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Winner Celebration Overlay -->
+    <div class="modal-overlay celebration-overlay" id="celebration-overlay">
+        <div class="modal-content celebration-content glass-card">
+            <div class="celebration-badge">👑 GANADOR 👑</div>
+            <h2 id="winner-name-text">¡Nombre del Jugador!</h2>
+            <p>Ha alcanzado la meta y gana el torneo.</p>
+            <div class="celebration-score" id="winner-score-text">21 pts</div>
+            <button type="button" class="btn btn-primary" id="btn-celebration-close">Continuar Jugando</button>
+        </div>
+    </div>
+
+    <!-- Panel de Diagnóstico -->
+    <div class="diagnostic-panel" id="diagnostic-panel">
+        <button type="button" class="btn-diagnostic-toggle" id="btn-diagnostic-toggle">
+            ⚙️ Diagnóstico <span class="diagnostic-badge" id="diagnostic-error-count">0</span>
+        </button>
+        <div class="diagnostic-content" id="diagnostic-content">
+            <h4>Reporte de Diagnóstico</h4>
+            <pre class="diagnostic-log" id="diagnostic-log">Iniciando diagnóstico...</pre>
+            <button type="button" class="btn btn-primary" id="btn-copy-report">
+                Copiar Reporte
+            </button>
+        </div>
+    </div>
+
+    <script src="script.js?v=1.0.1"></script>
+</body>
+</html>
